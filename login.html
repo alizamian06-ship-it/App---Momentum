@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Momentum — Routine Builder (Demo)</title>
+
+<!-- Nice font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #eef5ef;          /* page background */
+    --card: #ffffff;        /* card background */
+    --sage-1: #a8c3aa;      /* gradient start */
+    --sage-2: #8fae92;      /* gradient end */
+    --muted: #6f8f72;       /* text muted sage */
+    --border: #b9c9bb;
+    --glass: rgba(0,0,0,0.06);
+    --radius: 14px;
+    --transition-speed: 320ms;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* Centering layout */
+  .page-wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    box-sizing:border-box;
+  }
+
+  /* Card */
+  .card{
+    width: 360px;
+    max-width: calc(100% - 48px);
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(29,31,33,0.06);
+    padding: 26px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* Screens (stacked, fade between) */
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding: 22px;
+    box-sizing:border-box;
+    opacity:0;
+    transform: translateY(10px) scale(0.995);
+    pointer-events:none;
+    transition: opacity var(--transition-speed) ease, transform var(--transition-speed) ease;
+  }
+
+  .screen.active{
+    opacity:1;
+    transform: translateY(0) scale(1);
+    pointer-events:auto;
+  }
+
+  /* Titles */
+  .title {
+    color: var(--muted);
+    margin: 6px 0 18px 0;
+  }
+  .title.welcome {
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .title.h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .subtitle {
+    color: #8b9b8d;
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  /* Inputs */
+  .input {
+    width: 92%;
+    padding: 12px 14px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fafcf9;
+    font-size: 15px;
+    color: #243023;
+    box-sizing:border-box;
+    outline: none;
+    transition: box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .input:focus{
+    box-shadow: 0 6px 20px var(--glass);
+    border-color: var(--sage-2);
+  }
+
+  /* Gradient button (soft gradient option 3) */
+  .btn {
+    width: 95%;
+    padding: 12px 14px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--sage-1), var(--sage-2));
+    box-shadow: 0 6px 16px rgba(30,40,30,0.10);
+    transition: transform 220ms ease, box-shadow 220ms ease;
+  }
+  .btn:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(30,40,30,0.12);
+  }
+  .btn.ghost{
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+    border: 1.5px solid rgba(140,160,140,0.22);
+  }
+  .small-link{
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: underline;
+    background: transparent;
+    border: none;
+  }
+
+  /* Message box */
+  .msg {
+    margin-top: 10px;
+    font-weight: 600;
+    color: #2f6f3f;
+    font-size: 14px;
+  }
+
+  /* App home screen (Momentum) */
+  .app-home {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .app-home .app-title {
+    font-size: 42px;
+    font-weight:700;
+    color: #405a44;
+    letter-spacing: -0.6px;
+  }
+  .app-home .app-sub {
+    font-size:18px;
+    color: #6b7f6d;
+    opacity:0.95;
+  }
+
+  /* Footer hint */
+  .hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #9aa89b;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width:420px){
+    .card { width: 92%; padding: 20px; }
+    .app-home .app-title { font-size: 36px; }
+  }
+
+  /* Accessibility focus */
+  .btn:focus, .input:focus, .small-link:focus {
+    outline: 3px solid rgba(143,174,146,0.22);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="card" role="main" aria-live="polite">
+
+      <!-- WELCOME SCREEN -->
+      <section id="welcome" class="screen active" aria-hidden="false">
+        <div>
+          <div class="title welcome">Welcome</div>
+          <div class="subtitle">Start building better routines with Momentum</div>
+        </div>
+
+        <button class="btn" id="welcomeLoginBtn" aria-label="Go to login">Login</button>
+        <button class="btn ghost" id="welcomeSignupBtn" aria-label="Go to sign up">Sign Up</button>
+
+        <div class="hint">This demo saves accounts locally in your browser.</div>
+      </section>
+
+      <!-- LOGIN SCREEN -->
+      <section id="login" class="screen" aria-hidden="true">
+        <div>
+          <div class="title h2">Login</div>
+          <input id="loginUser" class="input" type="text" placeholder="Username" autocomplete="username" />
+          <input id="loginPass" class="input" type="password" placeholder="Password" autocomplete="current-password" />
+          <button class="btn" id="loginBtn">Login</button>
+          <button class="btn ghost" id="gotoSignupFromLogin">Create an account</button>
+
+          <div id="loginMsg" class="msg" role="status" aria-live="polite" style="display:none;"></div>
+          <div style="height:6px"></div>
+          <button class="small-link" id="backFromLogin">Back</button>
+        </div>
+      </section>
+
+      <!-- SIGNUP SCREEN -->
+      <section id="signup" class="screen" aria-hidden="true">
+        <div>
+          <div class="title h2">Create Account</div>
+          <input id="newUser" class="input" type="text" placeholder="Choose username" autocomplete="username" />
+          <input id="newPass" class="input" type="password" placeholder="Choose password" autocomplete="new-password" />
+          <button class="btn" id="signupBtn">Sign Up</button>
+          <button class="btn ghost" id="gotoLoginFromSignup">Already have an account?</button>
+
+          <div id="signupMsg" class="msg" role="status" aria-live="polite" style="display:none;"></div>
+          <div style="height:6px"></div>
+          <button class="small-link" id="backFromSignup">Back</button>
+        </div>
+      </section>
+
+      <!-- APP HOME SCREEN (after login) -->
+      <section id="home" class="screen" aria-hidden="true">
+        <div class="app-home" role="application">
+          <div class="app-title">Momentum</div>
+          <div class="app-sub">Routine Builder</div>
+
+          <div style="height:10px"></div>
+          <button class="btn ghost" id="logoutBtn">Log Out</button>
+
+          <div class="hint" style="margin-top:14px;">This is the landing screen after a successful login.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+  // Simple screen manager with soft fade
+  const screens = {
+    welcome: document.getElementById('welcome'),
+    login: document.getElementById('login'),
+    signup: document.getElementById('signup'),
+    home: document.getElementById('home')
+  };
+
+  function switchTo(screenId) {
+    // hide all first
+    Object.values(screens).forEach(s => {
+      s.classList.remove('active');
+      s.setAttribute('aria-hidden','true');
+    });
+    // small timeout to allow focus/animation feel (optional)
+    const s = screens[screenId];
+    s.classList.add('active');
+    s.setAttribute('aria-hidden','false');
+    // set initial focus for accessibility
+    setTimeout(() => {
+      const input = s.querySelector('input');
+      if(input) input.focus();
+      else {
+        const btn = s.querySelector('button');
+        if(btn) btn.focus();
+      }
+    }, 160);
+  }
+
+  // Buttons from welcome
+  document.getElementById('welcomeLoginBtn').addEventListener('click', ()=> switchTo('login'));
+  document.getElementById('welcomeSignupBtn').addEventListener('click', ()=> switchTo('signup'));
+
+  // Login screen controls
+  document.getElementById('backFromLogin').addEventListener('click', ()=> switchTo('welcome'));
+  document.getElementById('gotoSignupFromLogin').addEventListener('click', ()=> switchTo('signup'));
+
+  // Signup screen controls
+  document.getElementById('backFromSignup').addEventListener('click', ()=> switchTo('welcome'));
+  document.getElementById('gotoLoginFromSignup').addEventListener('click', ()=> switchTo('login'));
+
+  // Auth logic (demo, localStorage)
+  const loginBtn = document.getElementById('loginBtn');
+  const signupBtn = document.getElementById('signupBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const loginMsg = document.getElementById('loginMsg');
+  const signupMsg = document.getElementById('signupMsg');
+
+  function showMsg(el, text, color='#2f6f3f') {
+    el.style.display = 'block';
+    el.style.color = color;
+    el.textContent = text;
+    setTimeout(()=> {
+      el.style.opacity = '1';
+    }, 10);
+  }
+
+  function clearMsg(el) {
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+
+  signupBtn.addEventListener('click', ()=> {
+    clearMsg(signupMsg);
+    const user = document.getElementById('newUser').value.trim();
+    const pass = document.getElementById('newPass').value;
+
+    if(!user || !pass) {
+      showMsg(signupMsg, 'Please fill in both fields', '#c24b4b');
+      return;
+    }
+
+    // Simple check: do not overwrite existing user
+    const existing = localStorage.getItem('mb_user_' + user);
+    if(existing) {
+      showMsg(signupMsg, 'Username already exists', '#c24b4b');
+      return;
+    }
+
+    // Save a simple object (not secure; demo only)
+    const account = { username: user, password: pass };
+    localStorage.setItem('mb_user_' + user, JSON.stringify(account));
+
+    showMsg(signupMsg, 'Account created — you can now log in', '#2f6f3f');
+    setTimeout(()=> {
+      // clear inputs and go to login
+      document.getElementById('newUser').value = '';
+      document.getElementById('newPass').value = '';
+      clearMsg(signupMsg);
+      switchTo('login');
+      // pre-fill username
+      document.getElementById('loginUser').value = user;
+    }, 900);
+  });
+
+  loginBtn.addEventListener('click', ()=> {
+    clearMsg(loginMsg);
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value;
+
+    if(!user || !pass){
+      showMsg(loginMsg, 'Please enter username and password', '#c24b4b');
+      return;
+    }
+
+    const stored = localStorage.getItem('mb_user_' + user);
+    if(!stored) {
+      showMsg(loginMsg, 'Account not found', '#c24b4b');
+      return;
+    }
+
+    try {
+      const acct = JSON.parse(stored);
+      if(acct.password === pass) {
+        // success — show app home (Momentum)
+        clearMsg(loginMsg);
+        // small delay for better feel
+        setTimeout(()=> switchTo('home'), 300);
+      } else {
+        showMsg(loginMsg, 'Incorrect password', '#c24b4b');
+      }
+    } catch(e) {
+      showMsg(loginMsg, 'Login error', '#c24b4b');
+    }
+  });
+
+  logoutBtn.addEventListener('click', ()=> {
+    // simple logout to welcome
+    switchTo('welcome');
+    // optional: clear login fields
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+  });
+
+  // Start on welcome
+  switchTo('welcome');
+</script>
+</body>
+</html>
